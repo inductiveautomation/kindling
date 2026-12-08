@@ -67,7 +67,7 @@ data class LogbackConfigData(
             .enable(ToXmlGenerator.Feature.WRITE_XML_DECLARATION)
             .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
             .enable(SerializationFeature.INDENT_OUTPUT)
-            .serializationInclusion(JsonInclude.Include.NON_EMPTY)
+            .defaultPropertyInclusion(JsonInclude.Value.construct(JsonInclude.Include.NON_EMPTY, JsonInclude.Include.USE_DEFAULTS))
             .build()
 
         val DEFAULT_APPENDERS =
