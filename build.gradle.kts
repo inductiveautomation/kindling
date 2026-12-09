@@ -60,7 +60,7 @@ tasks {
         useJUnitPlatform()
     }
 
-    val download79 by registering(DownloadJavadocs::class) {
+    val download79 = register<DownloadJavadocs>("download79") {
         version = "7.9"
         urls = listOf(
             "https://sdk.inductiveautomation.com/javadoc/ignition79/7921/allclasses-noframe.html",
@@ -69,7 +69,7 @@ tasks {
         )
         baseOutputDirectory = javadocDirectory
     }
-    val download80 by registering(DownloadJavadocs::class) {
+    val download80 = register<DownloadJavadocs>("download80") {
         version = "8.0"
         urls = listOf(
             "https://sdk.inductiveautomation.com/javadoc/ignition80/8.0.14/allclasses.html",
@@ -78,7 +78,7 @@ tasks {
         )
         baseOutputDirectory = javadocDirectory
     }
-    val download81 by registering(DownloadJavadocs::class) {
+    val download81 = register<DownloadJavadocs>("download81") {
         version = "8.1"
         urls = listOf(
             "https://sdk.inductiveautomation.com/javadoc/ignition81/latest/allclasses-index.html",
@@ -87,7 +87,7 @@ tasks {
         )
         baseOutputDirectory = javadocDirectory
     }
-    val download83 by registering(DownloadJavadocs::class) {
+    val download83 = register<DownloadJavadocs>("download83") {
         version = "8.3"
         urls = listOf(
             "https://sdk.inductiveautomation.com/javadoc/ignition83/latest/allclasses-index.html",
@@ -124,7 +124,7 @@ spotless {
     format("misc") {
         target("*.gradle", ".gitattributes", ".gitignore")
         trimTrailingWhitespace()
-        indentWithSpaces()
+        leadingTabsToSpaces()
         endWithNewline()
     }
     java {

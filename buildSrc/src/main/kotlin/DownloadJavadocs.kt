@@ -16,7 +16,12 @@ abstract class DownloadJavadocs : DefaultTask() {
     init {
         group = "build"
         description = "Downloads class manifests from web-hosted Javadocs"
+        offline.convention(project.gradle.startParameter.isOffline)
     }
+
+    /** Captured at configuration time; `Task.project` is not allowed at execution time. */
+    @get:Input
+    abstract val offline: Property<Boolean>
 
     @get:Input
     abstract val version: Property<String>
@@ -32,7 +37,7 @@ abstract class DownloadJavadocs : DefaultTask() {
 
     @TaskAction
     fun writeProperties() {
-        if (project.gradle.startParameter.isOffline) {
+        if (offline.get()) {
             logger.warn("""
                 Gradle is in offline mode. Skipping Javadoc download for ${version.get()}. 
                 Output directory ${versionOutputDirectory.get()} may be missing or stale.
