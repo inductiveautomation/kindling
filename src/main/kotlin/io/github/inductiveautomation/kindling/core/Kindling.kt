@@ -1,5 +1,6 @@
 package io.github.inductiveautomation.kindling.core
 
+import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.FlatLightLaf
 import com.formdev.flatlaf.themes.FlatMacLightLaf
 import com.formdev.flatlaf.util.SystemInfo
@@ -34,19 +35,25 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
+import net.miginfocom.swing.MigLayout
 import org.jdesktop.swingx.JXTextField
 import java.awt.Component
 import java.awt.Dimension
 import java.awt.Image
+import java.awt.event.FocusAdapter
+import java.awt.event.FocusEvent
 import java.net.URI
 import java.nio.charset.Charset
 import java.nio.file.Path
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Vector
 import javax.swing.DefaultCellEditor
 import javax.swing.DefaultComboBoxModel
+import javax.swing.JButton
 import javax.swing.JComboBox
 import javax.swing.JComponent
+import javax.swing.JPanel
 import javax.swing.JSpinner
 import javax.swing.JTable
 import javax.swing.SpinnerNumberModel
@@ -209,6 +216,62 @@ data object Kindling {
                 },
             )
 
+            private const val DEFAULT_TIMESTAMP_PATTERN = "yyyy/MM/dd HH:mm:ss.SSS"
+
+            /**
+             * A valid pattern must be accepted by [DateTimeFormatter] and must not contain a double quote,
+             * which cannot be escaped inside the quoted `%d{"..."}` Logback conversion word.
+             */
+            private fun isValidTimestampPattern(pattern: String): Boolean = pattern.isNotBlank() && '"' !in pattern && runCatching { DateTimeFormatter.ofPattern(pattern) }.isSuccess
+
+            val TimestampPattern: Preference<String> = preference(
+                name = "Timestamp Pattern",
+                description = "The pattern used for log event timestamps, both when generating Logback encoders " +
+                    "and when reading raw Logback output (lines without wrapper columns)",
+                default = DEFAULT_TIMESTAMP_PATTERN,
+                editor = {
+                    val field = JXTextField("A java.time pattern, e.g. $DEFAULT_TIMESTAMP_PATTERN").apply {
+                        text = currentValue
+                    }
+
+                    fun commit() {
+                        if (isValidTimestampPattern(field.text)) {
+                            currentValue = field.text
+                        }
+                    }
+
+                    val reset = JButton("Reset").apply {
+                        toolTipText = "Restore the default pattern ($DEFAULT_TIMESTAMP_PATTERN)"
+                        isEnabled = field.text != DEFAULT_TIMESTAMP_PATTERN
+                        addActionListener {
+                            field.text = DEFAULT_TIMESTAMP_PATTERN
+                            commit()
+                        }
+                    }
+
+                    field.document.addDocumentListener(
+                        DocumentAdapter {
+                            reset.isEnabled = field.text != DEFAULT_TIMESTAMP_PATTERN
+                            field.putClientProperty(
+                                FlatClientProperties.OUTLINE,
+                                FlatClientProperties.OUTLINE_ERROR.takeUnless { isValidTimestampPattern(field.text) },
+                            )
+                        },
+                    )
+                    field.addActionListener { commit() }
+                    field.addFocusListener(
+                        object : FocusAdapter() {
+                            override fun focusLost(e: FocusEvent) = commit()
+                        },
+                    )
+
+                    JPanel(MigLayout("fill, ins 0")).apply {
+                        add(field, "growx, pushx")
+                        add(reset)
+                    }
+                },
+            )
+
             override val displayName: String = "General"
             override val serialKey: String = "general"
             override val preferences: List<Preference<*>> = listOf(
@@ -220,6 +283,7 @@ data object Kindling {
                 UseHyperlinks,
                 HighlightByDefault,
                 DefaultTimezone,
+                TimestampPattern,
             )
         }
 
