@@ -416,6 +416,6 @@ class WrapperLogParsingTests :
         },
     ) {
     companion object {
-        fun parse(logs: String): List<WrapperLogEvent> = WrapperLogPanel.parseLogs(logs.trimIndent().lineSequence())
+        fun parse(logs: String): List<WrapperLogEvent> = LogFormat.Wrapper.parse(logs.trimIndent().lineSequence())
     }
 }
