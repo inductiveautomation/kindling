@@ -16,12 +16,15 @@ abstract class DownloadJavadocs : DefaultTask() {
     init {
         group = "build"
         description = "Downloads class manifests from web-hosted Javadocs"
-        offline.convention(project.gradle.startParameter.isOffline)
+        // Read at configuration time; the predicate only captures the Boolean, not `project`.
+        val offline = project.gradle.startParameter.isOffline
+        onlyIf("Gradle is not in offline mode") { task ->
+            if (offline) {
+                task.logger.warn("Gradle is in offline mode; skipping ${task.name}. Javadoc links may be missing or stale.")
+            }
+            !offline
+        }
     }
-
-    /** Captured at configuration time; `Task.project` is not allowed at execution time. */
-    @get:Input
-    abstract val offline: Property<Boolean>
 
     @get:Input
     abstract val version: Property<String>
@@ -37,17 +40,6 @@ abstract class DownloadJavadocs : DefaultTask() {
 
     @TaskAction
     fun writeProperties() {
-        if (offline.get()) {
-            logger.warn("""
-                Gradle is in offline mode. Skipping Javadoc download for ${version.get()}. 
-                Output directory ${versionOutputDirectory.get()} may be missing or stale.
-                """.trimIndent())
-            // Ensure the output directory exists even in offline mode so Gradle doesn't complain
-            // but don't modify contents if it already exists.
-            versionOutputDirectory.get().asFile.mkdirs()
-            return
-        }
-
         val listOfMaps = Executors.newVirtualThreadPerTaskExecutor().use { executor ->
             urls.get().map { url ->
                 logger.info("Retrieving classes from $url for version ${version.get()}")
