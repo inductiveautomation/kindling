@@ -1,6 +1,5 @@
 package io.github.inductiveautomation.kindling.log
 
-import io.github.inductiveautomation.kindling.core.DEFAULT_TIMESTAMP_PATTERN
 import io.github.inductiveautomation.kindling.core.Kindling.Preferences.General.DefaultEncoding
 import io.github.inductiveautomation.kindling.core.Kindling.Preferences.General.TimestampPattern
 import java.nio.file.Path
@@ -10,47 +9,30 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.io.path.useLines
 
-private val DEFAULT_LOG_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(DEFAULT_TIMESTAMP_PATTERN)
-    .withZone(ZoneId.systemDefault())
-
-internal val configuredTimestampFormat: DateTimeFormatter?
-    get() = TimestampPattern.currentValue
-        .takeIf { it != DEFAULT_TIMESTAMP_PATTERN }
-        ?.let { pattern ->
-            runCatching {
-                DateTimeFormatter.ofPattern(pattern).withZone(ZoneId.systemDefault())
-            }.getOrNull()
-        }
-
 private val NUMERIC_TIMESTAMP =
     """(\d{4})\D(\d{1,2})\D(\d{1,2})\D+(\d{1,2})\D(\d{1,2})\D(\d{1,2})(?:\D(\d{1,3}))?""".toRegex()
 
-internal fun parseLogTimestamp(
-    value: String,
-    configured: DateTimeFormatter?,
-    numericFallback: Boolean = false,
-): Instant? {
-    if (configured != null) {
-        runCatching { configured.parse(value, Instant::from) }.getOrNull()?.let { return it }
+/**
+ * Parses [value] using [format], falling back to a lenient numeric `year month day hour minute second [millis]` match.
+ */
+private fun parseLogTimestamp(value: String, format: DateTimeFormatter?): Instant? {
+    if (format != null) {
+        runCatching { format.parse(value, Instant::from) }.getOrNull()?.let { return it }
     }
-    runCatching { DEFAULT_LOG_TIME_FORMAT.parse(value, Instant::from) }.getOrNull()?.let { return it }
 
-    if (numericFallback) {
-        val match = NUMERIC_TIMESTAMP.matchEntire(value) ?: return null
-        val (year, month, day, hour, minute, second, millis) = match.destructured
-        return runCatching {
-            LocalDateTime.of(
-                year.toInt(),
-                month.toInt(),
-                day.toInt(),
-                hour.toInt(),
-                minute.toInt(),
-                second.toInt(),
-                millis.ifEmpty { "0" }.padEnd(3, '0').toInt() * 1_000_000,
-            ).atZone(ZoneId.systemDefault()).toInstant()
-        }.getOrNull()
-    }
-    return null
+    val match = NUMERIC_TIMESTAMP.matchEntire(value) ?: return null
+    val (year, month, day, hour, minute, second, millis) = match.destructured
+    return runCatching {
+        LocalDateTime.of(
+            year.toInt(),
+            month.toInt(),
+            day.toInt(),
+            hour.toInt(),
+            minute.toInt(),
+            second.toInt(),
+            millis.ifEmpty { "0" }.padEnd(3, '0').toInt() * 1_000_000,
+        ).atZone(ZoneId.systemDefault()).toInstant()
+    }.getOrNull()
 }
 
 object LogbackLogParser {
@@ -58,18 +40,16 @@ object LogbackLogParser {
         """^(?<level>[TDIWE]) \[(?<logger>[^]]++)] \[(?<timestamp>[^]]++)]: (?<message>.*)$""".toRegex()
 
     fun matches(path: Path): Boolean = path.useLines(DefaultEncoding.currentValue) { lines ->
-        matches(lines)
-    }
-
-    fun matches(lines: Sequence<String>): Boolean =
         lines.firstOrNull(String::isNotBlank)?.let(EVENT_LINE::matches) == true
+    }
 
     fun parseFile(path: Path): LogFile<WrapperLogEvent> = path.useLines(DefaultEncoding.currentValue) { lines ->
         LogFile(parse(lines))
     }
 
     fun parse(lines: Sequence<String>): List<WrapperLogEvent> {
-        val configuredFormat = configuredTimestampFormat
+        val pattern = TimestampPattern.currentValue
+        val format = runCatching { DateTimeFormatter.ofPattern(pattern).withZone(ZoneId.systemDefault()) }.getOrNull()
         val events = mutableListOf<WrapperLogEvent>()
         val currentStack = mutableListOf<String>()
         var partialEvent: WrapperLogEvent? = null
@@ -97,12 +77,18 @@ object LogbackLogParser {
             }
 
             val timestamp = match.groups["timestamp"]!!.value.trim()
-            val time = parseLogTimestamp(timestamp, configuredFormat, numericFallback = true)
+            val time = parseLogTimestamp(timestamp, format)
             if (time == null) {
                 if (events.isEmpty()) {
+                    val matchesWithoutDate = format != null && runCatching { format.parse(timestamp) }.isSuccess
                     throw IllegalArgumentException(
-                        "Error parsing log file; unable to read the timestamp \"$timestamp\". " +
-                            "Check the Timestamp Pattern preference (currently \"${TimestampPattern.currentValue}\").",
+                        if (matchesWithoutDate) {
+                            "Error parsing log file; the timestamp \"$timestamp\" matches the Timestamp Pattern " +
+                                "preference (\"$pattern\"), but does not contain a full date and time."
+                        } else {
+                            "Error parsing log file; unable to read the timestamp \"$timestamp\". " +
+                                "Check the Timestamp Pattern preference (currently \"$pattern\")."
+                        },
                     )
                 }
                 continue

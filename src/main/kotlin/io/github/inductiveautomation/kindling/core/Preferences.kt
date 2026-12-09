@@ -157,6 +157,8 @@ val preferencesEditor by lazy {
                                                     add("\n")
                                                     add(preference.description)
                                                 }
+                                            }.also {
+                                                it.isLineWrap = true
                                             },
                                         )
                                         add(editor)

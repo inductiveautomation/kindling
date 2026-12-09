@@ -5,7 +5,8 @@ import io.github.inductiveautomation.kindling.utils.NumericEntryField
 import io.github.inductiveautomation.kindling.utils.rightBuddy
 import javax.swing.JLabel
 
-internal fun timestampConversion(): String = "%d{${TimestampPattern.currentValue}}"
+// Quoted, so Logback does not treat a comma in the pattern as its option separator.
+internal fun timestampConversion(): String = "%d{\"${TimestampPattern.currentValue}\"}"
 
 internal fun sizeEntryField(
     inputValue: Long?,

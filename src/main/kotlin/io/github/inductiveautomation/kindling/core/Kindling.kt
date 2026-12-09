@@ -40,6 +40,8 @@ import org.jdesktop.swingx.JXTextField
 import java.awt.Component
 import java.awt.Dimension
 import java.awt.Image
+import java.awt.event.FocusAdapter
+import java.awt.event.FocusEvent
 import java.net.URI
 import java.nio.charset.Charset
 import java.nio.file.Path
@@ -61,11 +63,6 @@ import kotlin.io.path.inputStream
 import kotlin.io.path.outputStream
 import kotlin.time.Duration.Companion.seconds
 import io.github.inductiveautomation.kindling.core.Theme.Companion as KindlingTheme
-
-const val DEFAULT_TIMESTAMP_PATTERN: String = "yyyy/MM/dd HH:mm:ss"
-
-fun isValidTimestampPattern(pattern: String): Boolean =
-    pattern.isNotBlank() && runCatching { DateTimeFormatter.ofPattern(pattern) }.isSuccess
 
 data object Kindling {
     val logo = SVGLoader().run {
@@ -219,14 +216,28 @@ data object Kindling {
                 },
             )
 
+            private const val DEFAULT_TIMESTAMP_PATTERN = "yyyy/MM/dd HH:mm:ss.SSS"
+
+            /**
+             * A valid pattern must be accepted by [DateTimeFormatter] and must not contain a double quote,
+             * which cannot be escaped inside the quoted `%d{"..."}` Logback conversion word.
+             */
+            private fun isValidTimestampPattern(pattern: String): Boolean = pattern.isNotBlank() && '"' !in pattern && runCatching { DateTimeFormatter.ofPattern(pattern) }.isSuccess
+
             val TimestampPattern: Preference<String> = preference(
                 name = "Timestamp Pattern",
-                description = "The pattern used for log event timestamps, " +
-                    "both when generating a Logback encoder and when parsing wrapper logs",
+                description = "The pattern used for log event timestamps, both when generating Logback encoders " +
+                    "and when reading raw Logback output (lines without wrapper columns)",
                 default = DEFAULT_TIMESTAMP_PATTERN,
                 editor = {
                     val field = JXTextField("A java.time pattern, e.g. $DEFAULT_TIMESTAMP_PATTERN").apply {
                         text = currentValue
+                    }
+
+                    fun commit() {
+                        if (isValidTimestampPattern(field.text)) {
+                            currentValue = field.text
+                        }
                     }
 
                     val reset = JButton("Reset").apply {
@@ -234,21 +245,23 @@ data object Kindling {
                         isEnabled = field.text != DEFAULT_TIMESTAMP_PATTERN
                         addActionListener {
                             field.text = DEFAULT_TIMESTAMP_PATTERN
+                            commit()
                         }
                     }
 
                     field.document.addDocumentListener(
                         DocumentAdapter {
                             reset.isEnabled = field.text != DEFAULT_TIMESTAMP_PATTERN
-                            if (isValidTimestampPattern(field.text)) {
-                                field.putClientProperty(FlatClientProperties.OUTLINE, null)
-                                currentValue = field.text
-                            } else {
-                                field.putClientProperty(
-                                    FlatClientProperties.OUTLINE,
-                                    FlatClientProperties.OUTLINE_ERROR,
-                                )
-                            }
+                            field.putClientProperty(
+                                FlatClientProperties.OUTLINE,
+                                FlatClientProperties.OUTLINE_ERROR.takeUnless { isValidTimestampPattern(field.text) },
+                            )
+                        },
+                    )
+                    field.addActionListener { commit() }
+                    field.addFocusListener(
+                        object : FocusAdapter() {
+                            override fun focusLost(e: FocusEvent) = commit()
                         },
                     )
 

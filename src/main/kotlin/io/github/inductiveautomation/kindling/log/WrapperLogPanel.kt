@@ -19,6 +19,9 @@ import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import javax.swing.SwingUtilities
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.name
@@ -97,6 +100,8 @@ class WrapperLogPanel(
     }
 
     companion object {
+        private val DEFAULT_WRAPPER_LOG_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss")
+            .withZone(ZoneId.systemDefault())
         private val DEFAULT_WRAPPER_MESSAGE_FORMAT =
             "(?:^[^|]+\\|)?(?<prefix>[^|]+)\\|(?<timestamp>[^|]+)\\|(?: (?<level>[TDIWE]) \\[(?<logger>[^]]++)] \\[(?<time>[^]]++)]: (?<message>.*)| (?<stack>.*))$".toRegex()
 
@@ -109,7 +114,6 @@ class WrapperLogPanel(
         }
 
         fun parseLogs(lines: Sequence<String>): List<WrapperLogEvent> {
-            val configuredFormat = configuredTimestampFormat
             val events = mutableListOf<WrapperLogEvent>()
             val currentStack = mutableListOf<String>()
             var partialEvent: WrapperLogEvent? = null
@@ -130,8 +134,9 @@ class WrapperLogPanel(
                 val match = DEFAULT_WRAPPER_MESSAGE_FORMAT.matchEntire(line)
                 if (match != null) {
                     val timestamp by match.groups
-                    val time = parseLogTimestamp(timestamp.value.trim(), configuredFormat)
-                    if (time == null) {
+                    val time = try {
+                        DEFAULT_WRAPPER_LOG_TIME_FORMAT.parse(timestamp.value.trim(), Instant::from)
+                    } catch (_: DateTimeParseException) {
                         if (events.isEmpty()) {
                             throw IllegalArgumentException("Error parsing wrapper log file; unexpected content format on first line:\n$line")
                         }
