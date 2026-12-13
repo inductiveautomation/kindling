@@ -5,7 +5,7 @@ coroutines = "1.11.0"
 flatlaf = "3.6.1"
 kotest = "6.3.0"
 ignition = "8.1.20"
-jackson = "2.23.0"
+jackson = "2.23.1"
 
 [plugins]
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
