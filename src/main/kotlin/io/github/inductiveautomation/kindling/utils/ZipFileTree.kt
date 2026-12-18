@@ -1,7 +1,6 @@
 package io.github.inductiveautomation.kindling.utils
 
 import com.jidesoft.comparator.AlphanumComparator
-import com.jidesoft.swing.TreeSearchable
 import io.github.inductiveautomation.kindling.core.Tool
 import java.nio.file.FileSystem
 import java.nio.file.Path
@@ -9,7 +8,6 @@ import javax.swing.JTree
 import javax.swing.tree.DefaultTreeModel
 import javax.swing.tree.TreeModel
 import javax.swing.tree.TreeNode
-import javax.swing.tree.TreePath
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.PathWalkOption.INCLUDE_DIRECTORIES
 import kotlin.io.path.div
@@ -81,17 +79,11 @@ class ZipFileTree(fileSystem: FileSystem) : JTree(ZipFileModel(fileSystem)) {
             },
         )
 
-        object : TreeSearchable(this) {
-            init {
-                isRecursive = true
-                isRepeats = true
-            }
-
-            override fun convertElementToString(element: Any?): String = when (val node = (element as? TreePath)?.lastPathComponent) {
-                is PathNode -> node.userObject.name
-                else -> ""
-            }
-        }
+        installSearchable(
+            convertToString = { path ->
+                (path.lastPathComponent as? PathNode)?.userObject?.name
+            },
+        )
     }
 
     override fun getModel(): ZipFileModel? = super.getModel() as ZipFileModel?
