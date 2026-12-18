@@ -1,12 +1,16 @@
 name: "CodeQL"
 
+# Automatic triggers disabled until CodeQL supports Kotlin 2.5:
+# https://github.com/github/codeql/issues/23167
+# Restore the commented triggers below once a CodeQL release supports it.
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-  schedule:
-    - cron: '23 5 * * 0'
+  workflow_dispatch:
+#  push:
+#    branches: [ "main" ]
+#  pull_request:
+#    branches: [ "main" ]
+#  schedule:
+#    - cron: '23 5 * * 0'
 
 jobs:
   analyze:
