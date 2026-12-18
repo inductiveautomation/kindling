@@ -24,7 +24,7 @@ jobs:
         run: >
           ./gradlew
           -Pversion=${{ inputs.version || github.ref_name }}
-          dokkaHtml
+          dokkaGeneratePublicationHtml
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4.1.0

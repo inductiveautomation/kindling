@@ -112,11 +112,6 @@ kotlin {
             resources.srcDir(javadocDirectory)
         }
     }
-    compilerOptions {
-        freeCompilerArgs.addAll(
-            "-Xcontext-parameters",
-        )
-    }
 }
 
 spotless {
