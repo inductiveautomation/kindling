@@ -17,12 +17,19 @@ const val TRANSACTION_GROUP_DATA = "Transaction Group Data"
 
 fun Serializable.toDetail(): Detail = when (this) {
     is BasicHistoricalRecord -> toDetail()
+
     is ScanclassHistorySet -> toDetail()
+
     is AuditProfileData -> toDetail()
+
     is AlarmJournalData -> toDetail()
+
     is AlarmJournalSFGroup -> toDetail()
+
     is ScriptedSFData -> toDetail()
+
     is RemoteEvent -> toDetail()
+
     is Array<*> -> {
         // 2D array
         if (firstOrNull()?.javaClass?.isArray == true) {

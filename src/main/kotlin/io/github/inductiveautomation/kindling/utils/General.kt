@@ -68,6 +68,7 @@ private val prefix = arrayOf("", "k", "m", "g", "t", "p", "e", "z", "y")
 
 fun Long.toFileSizeLabel(): String = when (this) {
     0L -> "0B"
+
     else -> {
         val digits = log2(toDouble()).toInt() / 10
         val precision = digits.coerceIn(0, 2)

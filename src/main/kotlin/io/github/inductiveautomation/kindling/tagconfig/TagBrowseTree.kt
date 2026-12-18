@@ -54,6 +54,7 @@ class TagBrowseTree : JTree(NO_SELECTION) {
                     "AtomicTag" -> {
                         icon = FlatActionIcon("icons/bx-purchase-tag.svg")
                     }
+
                     "UdtInstance", "UdtType" -> {
                         icon = FlatActionIcon("icons/bx-vector.svg")
                     }

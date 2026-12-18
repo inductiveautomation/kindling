@@ -201,6 +201,7 @@ open class TabStrip(val tabsEditable: Boolean = false) : DnDTabbedPane() {
                                 setTabComponentAt(tabIndex, null)
                             }
                         }
+
                         KeyEvent.VK_ESCAPE -> {
                             setTabComponentAt(tabIndex, null)
                         }

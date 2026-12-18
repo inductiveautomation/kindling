@@ -164,6 +164,7 @@ class TagProvider private constructor(
                                     it.config.value = JsonPrimitive(num)
                                 }
                             }
+
                             ValueStoreDataType.LONG,
                             ValueStoreDataType.DATETIME,
                             -> {
@@ -171,6 +172,7 @@ class TagProvider private constructor(
                                     it.config.value = JsonPrimitive(num)
                                 }
                             }
+
                             ValueStoreDataType.FLOAT,
                             ValueStoreDataType.DOUBLE,
                             -> {
@@ -178,16 +180,19 @@ class TagProvider private constructor(
                                     it.config.value = JsonPrimitive(num)
                                 }
                             }
+
                             ValueStoreDataType.BOOLEAN -> {
                                 if (valueStoreEntry.numericValue != null) {
                                     it.config.value = JsonPrimitive(valueStoreEntry.numericValue == 1)
                                 }
                             }
+
                             ValueStoreDataType.STRING -> {
                                 valueStoreEntry.textValue?.let { str ->
                                     it.config.value = JsonPrimitive(str)
                                 }
                             }
+
                             null -> Unit
                         }
                     }

@@ -406,6 +406,7 @@ class MainPanel : JPanel(MigLayout("ins 6, fill, hidemode 3")) {
                 specifiedTool.open(files.map(File::toPath))
             }
         }
+
         specifiedTool != null -> {
             files.forEach { file ->
                 openOrError(specifiedTool.title, file.toString()) {
@@ -413,6 +414,7 @@ class MainPanel : JPanel(MigLayout("ins 6, fill, hidemode 3")) {
                 }
             }
         }
+
         else -> {
             val userDefaults: Map<String, Tool> = DefaultsByExtension.currentValue
             val filesByExtension = files.groupBy { file ->
