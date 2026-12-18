@@ -73,7 +73,9 @@ class LegacyTagProvider(
             nodeGroup.resolveHierarchy()
             when (val folderId = parentNode.folderId) {
                 "_types_" -> typesNode.addChildTag(parentNode)
+
                 null -> providerNode.addChildTag(parentNode)
+
                 else -> {
                     val folderGroup = nodeGroups[folderId]
                     folderGroup?.first()?.addChildTag(parentNode)

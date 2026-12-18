@@ -68,6 +68,7 @@ abstract class AbstractDateTimeFormatter : DateTimeFormatter {
         )
 
         is java.sql.Timestamp -> format(date.toInstant())
+
         else -> format(date.toInstant())
     }
 }

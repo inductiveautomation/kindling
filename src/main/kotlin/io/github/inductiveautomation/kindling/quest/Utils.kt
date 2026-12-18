@@ -37,20 +37,33 @@ internal inline operator fun <reified T> Record.get(index: Int): T? {
 
     return when (type.toShort()) {
         ColumnType.SYMBOL -> getSymA(index)?.toString()
+
         ColumnType.STRING -> getStrA(index)?.toString()
+
         ColumnType.VARCHAR -> getVarcharA(index)?.toString()
+
         ColumnType.BYTE -> getByte(index)
+
         ColumnType.SHORT -> getShort(index)
+
         ColumnType.INT -> getInt(index)
+
         ColumnType.LONG -> getLong(index)
+
         ColumnType.FLOAT -> getFloat(index)
+
         ColumnType.DOUBLE -> getDouble(index)
+
         ColumnType.CHAR -> getChar(index)
+
         ColumnType.BOOLEAN -> getBool(index)
+
         ColumnType.TIMESTAMP -> getTimestamp(index).takeIf { it >= 0 }?.let {
             Date(it / 1000)
         }
+
         ColumnType.UUID -> Uuid.parse(getStrA(index).toString())
+
         ColumnType.BINARY -> getBin(index)?.let { seq ->
             ByteArray(seq.length().toInt()) { i ->
                 seq.byteAt(i.toLong())
@@ -71,16 +84,27 @@ internal fun RecordMetadata.getColumnClass(index: Int): KClass<*>? {
         -> String::class
 
         ColumnType.BYTE -> Byte::class
+
         ColumnType.SHORT -> Short::class
+
         ColumnType.INT -> Int::class
+
         ColumnType.LONG -> Long::class
+
         ColumnType.TIMESTAMP -> Date::class
+
         ColumnType.FLOAT -> Float::class
+
         ColumnType.DOUBLE -> Double::class
+
         ColumnType.CHAR -> Char::class
+
         ColumnType.BOOLEAN -> Boolean::class
+
         ColumnType.BINARY -> ByteArray::class
+
         ColumnType.UUID -> Uuid::class
+
         else -> error("Unknown column type: ${ColumnType.nameOf(type)}")
     }
 }

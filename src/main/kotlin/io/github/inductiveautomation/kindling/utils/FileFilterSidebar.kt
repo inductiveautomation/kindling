@@ -501,10 +501,12 @@ internal class FileFilterTableModel<T>(
                     }
                 }
             }
+
             columns.Color -> {
                 data[rowIndex].color = aValue as Color?
                 fireTableCellUpdated(rowIndex, columnIndex)
             }
+
             columns.Show -> {
                 data[rowIndex].show = aValue as Boolean
                 fireTableCellUpdated(rowIndex, columnIndex)

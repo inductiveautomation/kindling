@@ -368,6 +368,7 @@ class MDCTableModel :
 
     override fun filter(item: LogEvent): Boolean = when (item) {
         is WrapperLogEvent -> true
+
         is SystemLogEvent ->
             _data.isEmpty() ||
                 _data.any { row ->
