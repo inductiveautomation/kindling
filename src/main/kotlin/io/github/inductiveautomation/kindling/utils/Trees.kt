@@ -1,6 +1,7 @@
 package io.github.inductiveautomation.kindling.utils
 
 import com.jidesoft.swing.CheckBoxTree
+import com.jidesoft.swing.TreeSearchable
 import java.util.Collections
 import java.util.Enumeration
 import javax.swing.JTree
@@ -68,4 +69,22 @@ fun CheckBoxTree.selectAll() {
 
 fun CheckBoxTree.unselectAll() {
     checkBoxTreeSelectionModel.clearSelection()
+}
+
+/**
+ * Installs a JIDE [TreeSearchable] on this tree, so that typing while it has focus searches its nodes.
+ *
+ * [convertToString] receives the [TreePath] of each candidate node; return `null` to never match that node.
+ */
+fun JTree.installSearchable(
+    isRecursive: Boolean = true,
+    wrapAround: Boolean = true,
+    convertToString: (TreePath) -> String?,
+): TreeSearchable = object : TreeSearchable(this) {
+    init {
+        this.isRecursive = isRecursive
+        this.isRepeats = wrapAround
+    }
+
+    override fun convertElementToString(element: Any?): String = (element as? TreePath)?.let(convertToString).orEmpty()
 }

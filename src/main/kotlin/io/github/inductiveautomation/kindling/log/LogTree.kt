@@ -2,14 +2,13 @@ package io.github.inductiveautomation.kindling.log
 
 import com.jidesoft.comparator.AlphanumComparator
 import com.jidesoft.swing.CheckBoxTree
-import com.jidesoft.swing.TreeSearchable
 import io.github.inductiveautomation.kindling.utils.AbstractTreeNode
 import io.github.inductiveautomation.kindling.utils.TypedTreeNode
+import io.github.inductiveautomation.kindling.utils.installSearchable
 import io.github.inductiveautomation.kindling.utils.selectAll
 import io.github.inductiveautomation.kindling.utils.treeCellRenderer
 import javax.swing.tree.DefaultTreeModel
 import javax.swing.tree.TreeNode
-import javax.swing.tree.TreePath
 
 private val nodeComparator: Comparator<TreeNode> =
     compareBy(AlphanumComparator(false)) { (it as LogEventNode).userObject.last() }
@@ -105,17 +104,11 @@ class LogTree(logEvents: List<SystemLogEvent>) : CheckBoxTree(DefaultTreeModel(R
             },
         )
 
-        object : TreeSearchable(this) {
-            init {
-                isRecursive = true
-                isRepeats = true
-            }
-
-            override fun convertElementToString(element: Any?): String = when (val node = (element as? TreePath)?.lastPathComponent) {
-                is LogEventNode -> node.name
-                else -> ""
-            }
-        }
+        installSearchable(
+            convertToString = { path ->
+                (path.lastPathComponent as? LogEventNode)?.name
+            },
+        )
     }
 
     val selectedNodes: List<LogEventNode>

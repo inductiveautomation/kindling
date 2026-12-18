@@ -1,10 +1,10 @@
 package io.github.inductiveautomation.kindling.tagconfig
 
-import com.jidesoft.swing.TreeSearchable
 import io.github.inductiveautomation.kindling.tagconfig.model.AbstractTagProvider
 import io.github.inductiveautomation.kindling.tagconfig.model.Node
 import io.github.inductiveautomation.kindling.utils.EDT_SCOPE
 import io.github.inductiveautomation.kindling.utils.FlatActionIcon
+import io.github.inductiveautomation.kindling.utils.installSearchable
 import io.github.inductiveautomation.kindling.utils.tag
 import io.github.inductiveautomation.kindling.utils.treeCellRenderer
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +13,6 @@ import kotlinx.coroutines.withContext
 import javax.swing.JTree
 import javax.swing.tree.DefaultMutableTreeNode
 import javax.swing.tree.DefaultTreeModel
-import javax.swing.tree.TreePath
 import kotlin.properties.Delegates
 
 class TagBrowseTree : JTree(NO_SELECTION) {
@@ -64,20 +63,12 @@ class TagBrowseTree : JTree(NO_SELECTION) {
             },
         )
 
-        object : TreeSearchable(this) {
-            init {
-                isRecursive = true
-                isRepeats = true
-            }
-
-            // Returns full tag path without provider name. (path/to/tag)
-            override fun convertElementToString(element: Any?): String {
-                val path = (element as? TreePath)?.path ?: return ""
-                return (1..path.lastIndex).joinToString("/") {
-                    (path[it] as Node).name
-                }
-            }
-        }
+        // Search by full tag path without provider name. (path/to/tag)
+        installSearchable(
+            convertToString = { path ->
+                path.path.drop(1).joinToString("/") { (it as Node).name }
+            },
+        )
     }
 
     companion object {
