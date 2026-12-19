@@ -62,7 +62,7 @@ kotest-assertions-core = { group = "io.kotest", name = "kotest-assertions-core",
 kotest-assertions-table = { group = "io.kotest", name = "kotest-assertions-table", version.ref = "kotest" }
 
 # questdb
-questdb = { module = "org.questdb:questdb", version = "9.4.3" }
+questdb = { module = "org.questdb:questdb", version = "10.4.0" }
 
 [bundles]
 coroutines = [
